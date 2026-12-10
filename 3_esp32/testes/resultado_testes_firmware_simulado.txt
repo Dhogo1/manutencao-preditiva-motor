@@ -1,0 +1,25 @@
+OK     cen 0 normal (com ruido)                           vib= 49 corr= 504 hb=  1 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+       ruido em 20 s: vib 48..51 mg, corr 492..507 mA
+OK     cen 1: 2,5 s ainda normal (T0=3 s)                 vib=132 corr= 527 hb= 24 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+OK     cen 1: 4 s -> atencao por vibracao                 vib=132 corr= 521 hb= 25 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=0
+OK     volta ao 0 -> normal (histerese)                   vib= 51 corr= 493 hb= 26 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+OK     cen 3 -> atencao por corrente                      vib= 59 corr= 674 hb= 30 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=0
+OK     cen 2 -> critico, motor desliga                    vib=  2 corr=   0 hb= 34 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=1
+OK     motor parado: corrente 0, vibracao residual        vib=  3 corr=   0 hb= 35 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=1
+OK     cen 0 -> critico travado                           vib=  2 corr=   0 hb= 38 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=1
+OK     RESET -> normal                                    vib=  2 corr=   0 hb= 39 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=1
+OK     RESET com cen 2 ativo: religa...                   vib=  3 corr=   0 hb= 42 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=2
+OK     ...e volta ao critico (causa presente)             vib=  3 corr=   0 hb= 45 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=3
+OK     cen 0 + RESET -> normal                            vib= 48 corr= 499 hb= 47 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK     LIGA=0 (botao DESLIGAR MOTOR)                      vib=  2 corr=   0 hb= 49 estado=0(NORMAL ) motor=0 V/A/R/buz=1000 contCrit=3
+       com LIGA=0: vib=2 mg corr=0 mA
+OK     LIGA=1 -> motor volta, corrente volta              vib= 49 corr= 504 hb= 50 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK     cen 5: picos de 1 s filtrados (30 s)               vib=267 corr= 507 hb= 80 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK     cen 4 -> falha de comunicacao                      vib=  2 corr=   0 hb= 80 estado=3(FALHA  ) motor=0 V/A/R/buz=0100 contCrit=3
+OK     RESET -> normal                                    vib= 49 corr= 496 hb= 81 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK     cen 10 degradacao: 20 s ainda normal               vib= 86 corr= 561 hb=101 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK     cen 10: 65 s -> atencao                            vib=178 corr= 705 hb=146 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=3
+OK     cen 10: 105 s -> critico                           vib=  3 corr=   0 hb=186 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=4
+OK     RESET -> normal                                    vib=  3 corr=   0 hb=188 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=4
+
+TODOS OS TESTES PASSARAM: 0 falha(s)

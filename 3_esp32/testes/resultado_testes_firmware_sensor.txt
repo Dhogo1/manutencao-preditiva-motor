@@ -1,0 +1,27 @@
+OK   cen 0 normal                                         vib= 50 corr= 500 hb=  1 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+OK   cen 1 vib 130: com 2,5 s ainda normal (T0=3 s)       vib=130 corr= 520 hb=  4 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+OK   cen 1 apos 3,5 s -> atencao                          vib=130 corr= 520 hb=  5 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=0
+OK   volta ao 0 -> sai da atencao (histerese 90%)         vib= 50 corr= 500 hb=  5 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+OK   cen 3 corr 680 -> atencao por corrente               vib= 60 corr= 680 hb=  9 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=0
+OK   cen 2 com 1,5 s: atencao ainda nao, critico nao      vib=260 corr= 700 hb= 11 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=0
+OK   cen 2 apos 2,5 s -> critico (T1=2 s), motor desliga  vib=260 corr= 700 hb= 12 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=1
+OK   volta ao 0 -> critico TRAVADO                        vib= 50 corr= 500 hb= 15 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=1
+OK   RESET pelo ScadaBR -> normal                         vib= 50 corr= 500 hb= 15 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=1
+     coil RESET autolimpou? sim
+OK   RESET com condicao critica presente -> continua      vib=260 corr= 700 hb= 18 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=2
+OK   RESET depois que a condicao sumiu                    vib= 50 corr= 500 hb= 19 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=2
+OK   cen 5 pico de 1 s (25 s): filtrado, segue normal     vib= 50 corr= 500 hb= 44 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=2
+OK   cen 4 com 4 s: heartbeat parado, ainda normal        vib= 50 corr= 500 hb= 44 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=2
+OK   cen 4 apos ~6 s -> FALHA COM. (watchdog 5 s)         vib= 50 corr= 500 hb= 44 estado=3(FALHA  ) motor=0 V/A/R/buz=0000 contCrit=2
+     amarelo piscando na falha: 6 trocas em 3 s
+OK   heartbeat volta, falha continua travada              vib= 50 corr= 500 hb= 46 estado=3(FALHA  ) motor=0 V/A/R/buz=0000 contCrit=2
+OK   RESET -> normal                                      vib= 50 corr= 500 hb= 46 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=2
+OK   cen 10 SCT-013 real 0,100 V -> ~500 mA               vib=  0 corr= 500 hb= 48 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=2
+OK   SCT 0,140 V -> ~700 mA -> atencao                    vib=  0 corr= 699 hb= 51 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=2
+OK   SCT 0,170 V -> ~850 mA -> critico                    vib=  0 corr= 846 hb= 54 estado=2(CRITICO) motor=0 V/A/R/buz=0011 contCrit=3
+OK   botao fisico de reset (GPIO14)                       vib=  0 corr= 500 hb= 55 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK   ScadaBR muda lim. corr. atencao p/ 450 -> atencao    vib= 50 corr= 500 hb= 60 estado=1(ATENCAO) motor=1 V/A/R/buz=0100 contCrit=3
+OK   lim. volta a 650 -> normal                           vib= 50 corr= 500 hb= 60 estado=0(NORMAL ) motor=1 V/A/R/buz=1000 contCrit=3
+OK   ScadaBR desliga motor (LIGA=0)                       vib= 50 corr= 500 hb= 60 estado=0(NORMAL ) motor=0 V/A/R/buz=1000 contCrit=3
+
+TODOS OS TESTES PASSARAM: 0 falha(s)

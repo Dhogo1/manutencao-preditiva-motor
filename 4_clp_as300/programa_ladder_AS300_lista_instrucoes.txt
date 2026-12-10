@@ -1,0 +1,228 @@
+// ======================================================================
+// PROGRAMA LADDER - CLP DELTA AS300 (ISPSoft) - MANUTENCAO PREDITIVA
+// Lista de instrucoes equivalente aos diagramas Ladder (redes 0 a 8).
+// Use para conferir o que voce desenhou no editor Ladder do ISPSoft:
+// cada bloco abaixo e UMA linha (rung) do Ladder.
+// ======================================================================
+//
+// TABELA DE VARIAVEIS (dispositivo | simbolo | tipo | descricao | acesso)
+//   D0     Vib         WORD   Vibracao RMS do motor (mg)  [Leitura]
+//   D1     Corr        WORD   Corrente RMS do motor (mA)  [Leitura]
+//   D2     HB          WORD   Heartbeat do no de campo (+1 por segundo)  [Leitura]
+//   D3     HBant       WORD   Copia do heartbeat do ciclo anterior  [Interno]
+//   D10    LimVibAt    WORD   Limite de vibracao - atencao (100 mg)  [Leitura/escrita]
+//   D11    LimVibCr    WORD   Limite de vibracao - critico (200 mg)  [Leitura/escrita]
+//   D12    LimCorAt    WORD   Limite de corrente - atencao (650 mA)  [Leitura/escrita]
+//   D13    LimCorCr    WORD   Limite de corrente - critico (800 mA)  [Leitura/escrita]
+//   D20    Estado      WORD   Estado de saude: 0 normal, 1 atencao, 2 critico, 3 falha de com.  [Leitura]
+//   D21    ContCrit    WORD   Contador de eventos criticos  [Leitura]
+//   D30    VibESP      WORD   Vibracao recebida da ESP32 (Modbus RTU)  [Escrito pela ESP32]
+//   D31    CorrESP     WORD   Corrente recebida da ESP32  [Escrito pela ESP32]
+//   D32    HBESP       WORD   Heartbeat recebido da ESP32  [Escrito pela ESP32]
+//   D33    DiagESP     WORD   Diagnostico da ESP32 (bits: 0 ADXL345 ok, 1 SCT-013 ok, 2 modo sensores)  [Escrito pela ESP32]
+//   D40    TmpMul1     DWORD  Auxiliar: LimVibAt x 9 (D40-D41)  [Interno]
+//   D42    TmpMul2     DWORD  Auxiliar: LimCorAt x 9 (D42-D43)  [Interno]
+//   D50    HistVib     WORD   90% do limite de atencao de vibracao (D51 = resto)  [Interno]
+//   D52    HistCor     WORD   90% do limite de atencao de corrente (D53 = resto)  [Interno]
+//   D100   Cenario     WORD   Cenario: 0 a 5 = testes; 10 = sensores reais  [Leitura/escrita (lido pela ESP32)]
+//   M0     Liga        BOOL   Liga/desliga do motor  [Leitura/escrita]
+//   M1     ResetSup    BOOL   Reset de alarme pelo ScadaBR (o CLP zera)  [Leitura/escrita]
+//   M10    FalhaCom    BOOL   Falha de comunicacao (travada ate o reset)  [Leitura]
+//   M11    HBMudou     BOOL   Heartbeat mudou neste ciclo  [Interno]
+//   M20    CondAten    BOOL   Condicao instantanea de atencao  [Interno]
+//   M21    Atencao     BOOL   Estado de atencao  [Leitura]
+//   M22    Critico     BOOL   Estado critico (travado ate o reset)  [Leitura]
+//   M23    CondCrit    BOOL   Condicao instantanea critica  [Interno]
+//   M30    Pisca       BOOL   Oscilador 1 Hz para o sinaleiro  [Interno]
+//   M100   ModoSim     BOOL   1 = bloco SIM interno; 0 = dados da ESP32  [Interno]
+//   M200   Init        BOOL   Inicializacao concluida  [Interno]
+//   T0     TAten       TMR    Confirmacao de atencao 3 s (K30)  [Interno]
+//   T1     TCrit       TMR    Confirmacao de critico 2 s (K20)  [Interno]
+//   T2     TWdog       TMR    Watchdog do heartbeat 5 s (K50)  [Interno]
+//   T3     THB         TMR    Base de 1 s do heartbeat simulado (K10)  [Interno]
+//   T4     TPico       TMR    Ciclo de 10 s do pico transitorio (K100)  [Interno]
+//   T5     TPisca1     TMR    Oscilador: meio periodo ligado (K5)  [Interno]
+//   T6     TPisca2     TMR    Oscilador: meio periodo desligado (K5)  [Interno]
+//   X0.1   ResetLocal  BOOL   Botao de reset local  [Entrada fisica]
+//   Y0.0   Motor       BOOL   Rele do contator do motor  [Saida fisica]
+//   Y0.1   LedVerde    BOOL   Sinaleiro verde (normal)  [Saida fisica]
+//   Y0.2   LedAmar     BOOL   Sinaleiro amarelo (atencao / pisca na falha de com.)  [Saida fisica]
+//   Y0.3   LedVerm     BOOL   Sinaleiro vermelho (critico)  [Saida fisica]
+//   Y0.4   Buzzer      BOOL   Buzzer (critico)  [Saida fisica]
+//
+// ===== REDE 0: Inicializacao
+//   Primeiro ciclo: valores padrao (baseline 50 mg / 500 mA)
+    LDI M200
+    MOV K100 D10
+    MOV K200 D11
+    MOV K650 D12
+    MOV K800 D13
+    MOV K0 D100
+    MOV K0 D21
+    SET M0
+    RST M100
+    SET M200
+// ===== REDE 1: Entrada da ESP32 (Modbus RTU)
+//   Fonte real: no de campo ESP32 (ADXL345 + SCT-013)
+    LDI M100
+    MOV D30 D0
+    MOV D31 D1
+    MOV D32 D2
+// ===== REDE 2: Bloco SIM (reserva, M100 = 1)
+//   Base de tempo de 1 s
+    LDI T3
+    TMR T3 K10
+//   Heartbeat congela no cenario 4
+    LD M100
+    AND T3
+    AND<> D100 K4
+    INC D2
+//   Ciclo do pico transitorio
+    LD M100
+    AND= D100 K5
+    ANI T4
+    TMR T4 K100
+//   Cenarios 0 e 4 (e valores invalidos): motor saudavel
+    LD M100
+    LD= D100 K0
+    OR= D100 K4
+    OR> D100 K5
+    ANB
+    MOV K50 D0
+    MOV K500 D1
+//   Cenario 1: atencao por vibracao
+    LD M100
+    AND= D100 K1
+    MOV K130 D0
+    MOV K520 D1
+//   Cenario 2: critico
+    LD M100
+    AND= D100 K2
+    MOV K260 D0
+    MOV K700 D1
+//   Cenario 3: atencao por corrente
+    LD M100
+    AND= D100 K3
+    MOV K60 D0
+    MOV K680 D1
+//   Cenario 5: corrente normal
+    LD M100
+    AND= D100 K5
+    MOV K500 D1
+//   Cenario 5: 260 mg durante 1 s
+    LD M100
+    AND= D100 K5
+    AND< T4 K10
+    MOV K260 D0
+//   Cenario 5: volta a 50 mg
+    LD M100
+    AND= D100 K5
+    AND>= T4 K10
+    MOV K50 D0
+// ===== REDE 3: Supervisao do heartbeat
+//   Compara com o ciclo anterior
+    LD<> D2 D3
+    OUT M11
+//   Guarda o valor atual
+    LD M11
+    MOV D2 D3
+//   Conta o tempo sem variacao
+    LDI M11
+    TMR T2 K50
+//   Falha de comunicacao (travada)
+    LD T2
+    SET M10
+// ===== REDE 4: Atencao (3 s + histerese de 90%)
+//   Limites de histerese = 90% dos limites de atencao
+    LD M200
+    MUL D10 K9 D40
+    DIV D40 K10 D50
+    MUL D12 K9 D42
+    DIV D42 K10 D52
+//   Condicao de atencao
+    LD>= D0 D10
+    OR>= D1 D12
+    OUT M20
+//   Confirmacao
+    LD M20
+    TMR T0 K30
+//   Liga atencao
+    LD T0
+    SET M21
+//   Histerese: desliga abaixo de 90%
+    LD< D0 D50
+    AND< D1 D52
+    RST M21
+// ===== REDE 5: Critico (2 s, travado ate o reset)
+//   Condicao critica
+    LD>= D0 D11
+    OR>= D1 D13
+    OUT M23
+//   Confirmacao
+    LD M23
+    TMR T1 K20
+//   Trava o estado critico
+    LD T1
+    SET M22
+//   Conta eventos (borda de subida)
+    LDP M22
+    INC D21
+// ===== REDE 6: Rearme
+//   Rearma o critico
+    LD M1
+    OR X0.1
+    ANI M23
+    RST M22
+//   Rearma a falha de comunicacao
+    LD M1
+    OR X0.1
+    ANI T2
+    RST M10
+//   Consome o comando do ScadaBR
+    LD M1
+    RST M1
+// ===== REDE 7: Estado de saude (prioridade 3 > 2 > 1 > 0)
+//   3 - falha de comunicacao
+    LD M10
+    MOV K3 D20
+//   2 - critico
+    LDI M10
+    AND M22
+    MOV K2 D20
+//   1 - atencao
+    LDI M10
+    ANI M22
+    AND M21
+    MOV K1 D20
+//   0 - normal
+    LDI M10
+    ANI M22
+    ANI M21
+    MOV K0 D20
+// ===== REDE 8: Intertravamento e sinalizacao
+//   Oscilador de 1 Hz
+    LDI T6
+    TMR T5 K5
+    LD T5
+    TMR T6 K5
+    LD T5
+    OUT M30
+//   Intertravamento do motor
+    LD M0
+    ANI M22
+    ANI M10
+    OUT Y0.0
+//   Verde
+    LD= D20 K0
+    OUT Y0.1
+//   Amarelo (fixo ou piscando)
+    LD= D20 K1
+    LD= D20 K3
+    AND M30
+    ORB
+    OUT Y0.2
+//   Vermelho + buzzer
+    LD= D20 K2
+    OUT Y0.3
+    OUT Y0.4
+    END
