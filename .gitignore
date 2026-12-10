@@ -1,0 +1,14 @@
+# Arduino / PlatformIO
+build/
+*.elf
+*.bin
+.pio/
+
+# ISPSoft (backups e temporarios)
+*.bak
+*.~*
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
